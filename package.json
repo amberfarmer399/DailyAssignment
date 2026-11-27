@@ -1,0 +1,26 @@
+{
+  "name": "assignment-app",
+  "version": "1.0.0",
+  "description": "Library lending system and React warehouse inventory manager",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node test/react-inventory.test.js",
+    "test:library": "node test/test.js",
+    "test:react": "node test/react-inventory.test.js",
+    "demo:library": "node test/demo.js"
+  },
+  "keywords": [
+    "express",
+    "middleware",
+    "validation",
+    "library-lending",
+    "react",
+    "inventory-manager"
+  ],
+  "dependencies": {
+    "express": "^5.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
