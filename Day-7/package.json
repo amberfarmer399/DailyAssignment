@@ -1,0 +1,21 @@
+{
+  "name": "day-7-digital-wallet-compose",
+  "version": "1.0.0",
+  "description": "Docker Compose setup and Digital Wallet Simulator with transaction ledger, idempotent payments, health checks, dependency readiness, and persistent volumes",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node test/verify-wallet-compose.test.js"
+  },
+  "keywords": [
+    "docker-compose",
+    "digital-wallet",
+    "transaction-ledger",
+    "idempotent-payments",
+    "healthcheck",
+    "named-volume"
+  ],
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
