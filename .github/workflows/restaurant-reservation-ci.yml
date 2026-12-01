@@ -1,0 +1,64 @@
+name: Restaurant Reservation CI Pipeline
+
+on:
+  push:
+    branches:
+      - master
+      - main
+      - "ci-*"
+    paths:
+      - "restaurant-reservation-ci/**"
+      - ".github/workflows/restaurant-reservation-ci.yml"
+  pull_request:
+    branches:
+      - master
+      - main
+    paths:
+      - "restaurant-reservation-ci/**"
+      - ".github/workflows/restaurant-reservation-ci.yml"
+
+concurrency:
+  group: restaurant-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-test:
+    name: Install, Lint & Test (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: restaurant-reservation-ci
+
+    strategy:
+      fail-fast: true
+      matrix:
+        node-version: [20, 22]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: restaurant-reservation-ci/package-lock.json
+
+      - name: Install dependencies (clean lockfile install)
+        run: npm ci
+
+      - name: Run static linter (syntax, strict mode, equality & console guards)
+        run: npm run lint
+
+      - name: Run restaurant reservation unit & API tests
+        run: npm test
+
+      - name: Verify failing-test gate catches broken reservation rules
+        run: |
+          if SIMULATE_BAD_CHANGE=true npm test; then
+            echo "ERROR: Expected failing tests when broken reservation rules are simulated!"
+            exit 1
+          else
+            echo "CONFIRMED: Failing test suite exited non-zero and blocked the bad change."
+          fi

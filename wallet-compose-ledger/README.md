@@ -15,12 +15,12 @@ flowchart LR
     App --- AppVol[("Named Volume:\nwallet_ledger_appdata\n(/data/ledger)")]
 ```
 
-### Services & Volumes Defined in [docker-compose.yml](file:///Users/prithvisingh/Documents/DailyAssignment/Day-7/docker-compose.yml)
+### Services & Volumes Defined in [docker-compose.yml](./docker-compose.yml)
 
 | Resource | Type | Role in Digital Wallet Simulator |
 |---|---|---|
-| `ledger-db` | Service (`postgres:16-alpine`) | Primary relational store for `wallets`, `transfers`, `ledger_entries`, and `idempotency_records`, initialized via [db/init.sql](file:///Users/prithvisingh/Documents/DailyAssignment/Day-7/db/init.sql). |
-| `wallet-app` | Service (Built from [Dockerfile](file:///Users/prithvisingh/Documents/DailyAssignment/Day-7/Dockerfile)) | Express API serving wallet balances, double-entry transaction ledger queries, and idempotent payment transfers. |
+| `ledger-db` | Service (`postgres:16-alpine`) | Primary relational store for `wallets`, `transfers`, `ledger_entries`, and `idempotency_records`, initialized via [db/init.sql](./db/init.sql). |
+| `wallet-app` | Service (Built from [Dockerfile](./Dockerfile)) | Express API serving wallet balances, double-entry transaction ledger queries, and idempotent payment transfers. |
 | `wallet_ledger_pgdata` | Named Volume | Persists PostgreSQL database tables across `docker compose down` and container restarts. |
 | `wallet_ledger_appdata` | Named Volume | Persists durable application ledger state (`/data/ledger/ledger-state.json`) across container recreation. |
 
@@ -32,19 +32,19 @@ flowchart LR
    - In financial ledger systems, starting the payment API before the database is ready causes failed transactions or inconsistent state during cold boot.
    - `ledger-db` runs a native `pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}` health check every `5s`.
    - `wallet-app` declares `depends_on: ledger-db: condition: service_healthy` so Docker Compose waits until PostgreSQL is actively accepting connections before starting the application container.
-   - Additionally, `wallet-app` enforces an internal readiness guard (`requireDependencyReady` in [src/app.js](file:///Users/prithvisingh/Documents/DailyAssignment/Day-7/src/app.js)) returning `503 Service Unavailable` (`DEPENDENCY_NOT_READY`) if a request arrives before storage/DB readiness completes.
+   - Additionally, `wallet-app` enforces an internal readiness guard (`requireDependencyReady` in [src/app.js](./src/app.js)) returning `503 Service Unavailable` (`DEPENDENCY_NOT_READY`) if a request arrives before storage/DB readiness completes.
 
 2. **Container Health Checks on Both Layers**:
    - **Database layer**: `pg_isready` verifies SQL engine readiness.
    - **Application layer**: `wallet-app` defines a `healthcheck` probing `GET http://127.0.0.1:3007/health`, which verifies both database readiness and persistent volume mount status (`200 OK` vs `503 Service Unavailable`).
 
 3. **Environment Variables & Secret Hygiene**:
-   - Connection parameters (`DB_HOST`, `DB_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `APP_PORT`, `DEFAULT_CURRENCY`, `LEDGER_STORAGE_PATH`) are externalized via environment variable interpolation in `docker-compose.yml` with documented templates in [.env.example](file:///Users/prithvisingh/Documents/DailyAssignment/Day-7/.env.example).
-   - Actual `.env` files are excluded in [.gitignore](file:///Users/prithvisingh/Documents/DailyAssignment/Day-7/.gitignore) and [.dockerignore](file:///Users/prithvisingh/Documents/DailyAssignment/Day-7/.dockerignore).
+   - Connection parameters (`DB_HOST`, `DB_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `APP_PORT`, `DEFAULT_CURRENCY`, `LEDGER_STORAGE_PATH`) are externalized via environment variable interpolation in `docker-compose.yml` with documented templates in [.env.example](./.env.example).
+   - Actual `.env` files are excluded in [.gitignore](./.gitignore) and [.dockerignore](./.dockerignore).
 
 4. **Named Volumes & Atomic Write-Ahead Persistence**:
    - Both `wallet_ledger_pgdata` and `wallet_ledger_appdata` are declared as explicit top-level Docker **named volumes** so wallet balances, double-entry ledger entries, and idempotency keys survive container restarts.
-   - `PersistentLedgerStore` ([src/ledgerStore.js](file:///Users/prithvisingh/Documents/DailyAssignment/Day-7/src/ledgerStore.js)) writes state atomically via write-to-temp-and-rename (`fs.writeFileSync(tmp)` + `fs.renameSync(tmp, storagePath)`), preventing partial writes on abrupt container termination.
+   - `PersistentLedgerStore` ([src/ledgerStore.js](./src/ledgerStore.js)) writes state atomically via write-to-temp-and-rename (`fs.writeFileSync(tmp)` + `fs.renameSync(tmp, storagePath)`), preventing partial writes on abrupt container termination.
 
 5. **Double-Entry Ledger & Idempotent Payments (`Idempotency-Key`)**:
    - Every `POST /payments/transfer` requires an `Idempotency-Key` header and records two balanced ledger rows (`DEBIT` on sender, `CREDIT` on receiver).
@@ -57,7 +57,7 @@ flowchart LR
 
 ### Quick Start with Docker Compose
 ```bash
-cd Day-7
+cd wallet-compose-ledger
 cp .env.example .env
 docker compose up -d --build
 docker compose ps
@@ -100,7 +100,7 @@ curl -s http://localhost:3007/ledger | jq
 Run the automated verification suite testing Compose structure, startup dependency readiness (`503` -> `200`), double-entry ledger accounting, idempotent payment replay/conflict handling, and persistence across simulated container restarts:
 
 ```bash
-node Day-7/test/verify-wallet-compose.test.js
+node wallet-compose-ledger/test/verify-wallet-compose.test.js
 ```
 
 ### Verified Test Output
