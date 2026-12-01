@@ -1,0 +1,22 @@
+{
+  "name": "restaurant-reservation-ci",
+  "version": "1.0.0",
+  "description": "CI pipeline with linting, automated tests, and failing-test merge gate for a Restaurant Reservation System (party size, availability, and cancellation rules)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "lint": "node scripts/lint.js",
+    "test": "node --test test/reservation.test.js",
+    "test:fail-demo": "node --test test/failing-scenario.test.js"
+  },
+  "keywords": [
+    "ci-pipeline",
+    "github-actions",
+    "restaurant-reservation",
+    "lint",
+    "automated-testing"
+  ],
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

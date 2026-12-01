@@ -43,7 +43,7 @@ sequenceDiagram
 
 ## 2. Core Security Controls Implemented
 
-### A. Salted Password Hashing (`DAY-5/src/auth.js`)
+### A. Salted Password Hashing (`src/auth.js`)
 - Passwords are never stored or logged in plaintext.
 - `hashPassword(plainPassword)` generates a unique **16-byte cryptographic random salt** (`crypto.randomBytes(16)`) per password and derives a 64-byte key using **scrypt** (`crypto.scryptSync(plainPassword, salt, 64)`), stored as `scrypt$<saltHex>$<derivedKeyHex>`.
 - `verifyPassword(plainPassword, storedHash)` re-derives the key with the stored salt and compares buffers using **`crypto.timingSafeEqual`** to prevent timing side-channel attacks.
@@ -51,7 +51,7 @@ sequenceDiagram
 ### B. Token Expiry (`exp`) & Secret Management
 - `signJwt()` issues an RFC 7519 `HS256` token containing `sub` (user ID), `email`, `role`, `iat` (issued at), and `exp` (expiration timestamp, defaulting to **900 seconds / 15 minutes** via `JWT_EXPIRES_IN_SECONDS`).
 - `verifyJwt()` validates the HMAC-SHA256 signature in constant time and strictly checks `nowSeconds < payload.exp`. Expired tokens are immediately rejected with HTTP `401 Unauthorized` (`code: "TOKEN_EXPIRED"`).
-- **Never Commit Secrets**: The signing key is read from `process.env.JWT_SECRET` (documented in [.env.example](file:///Users/prithvisingh/Documents/DailyAssignment/DAY-5/.env.example)), and [.gitignore](file:///Users/prithvisingh/Documents/DailyAssignment/DAY-5/.gitignore) blocks `.env` and `.env.*` files from ever being tracked.
+- **Never Commit Secrets**: The signing key is read from `process.env.JWT_SECRET` (documented in [.env.example](./.env.example)), and [.gitignore](./.gitignore) blocks `.env` and `.env.*` files from ever being tracked.
 
 ### C. Protected Routes & Role / Ownership Matrix (`authorizeTripAccess`)
 Every `/trips/*` endpoint is guarded by `authenticateJWT` followed by `authorizeTripAccess(requiredLevel, findTripById)`:
@@ -175,7 +175,7 @@ curl -i -X POST http://localhost:3005/trips/trip-kyoto-2026/itinerary \
 
 Run the automated test suite:
 ```bash
-node DAY-5/test/auth-itinerary.test.js
+node travel-itinerary-auth/test/auth-itinerary.test.js
 ```
 
 ### Verified Console Output
