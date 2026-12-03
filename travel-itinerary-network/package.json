@@ -1,0 +1,19 @@
+{
+  "name": "travel-itinerary-network",
+  "version": "1.0.0",
+  "description": "Browser-to-server request path investigation (DNS, TCP/TLS, HTTP status, CORS preflight failure reproduction & diagnosis) for a Travel Itinerary Planner",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "reproduce": "node scripts/reproduce-cors-failure.js",
+    "test": "node --test test/network-path.test.js"
+  },
+  "keywords": [
+    "dns",
+    "tcp-tls",
+    "http-status",
+    "cors",
+    "travel-itinerary-planner",
+    "network-debugging"
+  ]
+}
