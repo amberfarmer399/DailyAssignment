@@ -1,0 +1,23 @@
+{
+  "name": "iot-energy-testing",
+  "version": "1.0.0",
+  "description": "Day-10 Testing Strategy: Unit tests for 3 business-rule edge cases and API integration test for an IoT Energy Dashboard (sensor readings and anomaly alerts)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/unit-edge-cases.test.js test/api-integration.test.js",
+    "test:unit": "node --test test/unit-edge-cases.test.js",
+    "test:integration": "node --test test/api-integration.test.js",
+    "test:failure-demo": "node --test test/failure-case-demo.test.js"
+  },
+  "keywords": [
+    "testing-strategy",
+    "unit-tests",
+    "integration-tests",
+    "iot-energy-dashboard",
+    "anomaly-alerts"
+  ],
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
