@@ -48,11 +48,11 @@ flowchart TD
         shippingSpeed["Local State: deliverySpeed"]
     end
 
-    itemsState -->|stock & threshold props| StatusBadgeComp
-    itemsState -->|current value & onChange handlers| ThresholdControlComp
-    selectedModalItem -->|item details| ModalComp
-    stepper -->|handleUpdateStock / handleUpdateThreshold| itemsState
-    ModalComp -->|onConfirm(orderDetails)| itemsState
+    itemsState -->|"stock & threshold props"| StatusBadgeComp
+    itemsState -->|"current value & onChange handlers"| ThresholdControlComp
+    selectedModalItem -->|"item details"| ModalComp
+    stepper -->|"handleUpdateStock / handleUpdateThreshold"| itemsState
+    ModalComp -->|"onConfirm(orderDetails)"| itemsState
 ```
 
 ### State Distribution Rationale:
