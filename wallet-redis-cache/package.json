@@ -1,0 +1,22 @@
+{
+  "name": "wallet-redis-cache",
+  "version": "1.0.0",
+  "description": "Redis cache-aside, TTL, active invalidation, and before/after latency benchmark for a Digital Wallet Simulator (transaction ledger and idempotent payments)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "benchmark": "node scripts/benchmark-cache.js",
+    "test": "node --test test/wallet-cache.test.js"
+  },
+  "keywords": [
+    "redis",
+    "caching",
+    "cache-aside",
+    "invalidation",
+    "digital-wallet",
+    "idempotent-payments"
+  ],
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
