@@ -1,144 +1,58 @@
-# Assignment Project: Library Lending & Warehouse Inventory Manager
+# Daily Engineering Assignments
 
-This repository contains implementations for:
-1. **React State & Component Design**: Warehouse Inventory Manager (Stock Thresholds & Supplier Replenishment)
-2. **Express Middleware & Validation**: Library Lending System (Book Availability, Holds, and Overdue Reminders)
+A structured collection of backend, frontend, DevOps, networking, testing, caching, and security engineering assignments completed daily. Each task is self-contained with working code, verification tests/demos, and design documentation.
 
 ---
 
-# Part 1: Inventory Manager: Stock Thresholds & Supplier Replenishment (React)
+## Completed Tasks Index
 
-A React application view and component architecture tailored for warehouse inventory management: tracking stock levels against reorder thresholds, modifying safety limits, and placing purchase order replenishment with designated suppliers.
+| # | Topic | Domain Context | Location | Key Highlights |
+|---:|---|---|---|---|
+| **1** | **MongoDB Schema Design & Indexing** | Clinic Appointment System | [`mongo/setup.js`](./mongo/setup.js) | Patient & appointment JSON Schema validators, reference modeling, and workload-focused indexes. |
+| **2** | **Express Middleware & Validation** | Movie Discovery API | [`app.js`](./app.js), [`test/app.test.js`](./test/app.test.js) | Custom Express request validation middleware and centralized JSON error handling. |
+| **3** | **Express Middleware, Tracing & Error Handling** | Library Lending System | [`src/app.js`](./src/app.js), [`test/test.js`](./test/test.js) | `X-Request-Id` tracing, structured JSON latency logging, route input validation, holds, and overdue reminders. |
+| **4** | **React State & Component Design** | Warehouse Inventory Manager | [`src/InventoryManagerView.js`](./src/InventoryManagerView.js), [`src/components/InventoryComponents.js`](./src/components/InventoryComponents.js) | Lifted parent state vs. local modal state, 3 reusable components (`StatusBadge`, `ThresholdControl`, `ReplenishmentOrderModal`), loading/empty/error states, and SSR tests. |
+| **5** | **Authentication & Authorization (JWT & RBAC)** | Travel Itinerary Planner | [`travel-itinerary-auth/`](./travel-itinerary-auth/README.md) | Salted `scrypt` password hashing, HS256 JWT login (`15m` expiry), protected routes, owner/editor/viewer/admin checks, and threat note. |
+| **6** | **Docker Compose & Dependencies** | Digital Wallet Simulator | [`wallet-compose-ledger/`](./wallet-compose-ledger/README.md) | Multi-container Postgres + Express Compose stack, env vars, named volumes, `pg_isready` & `/health` checks, `service_healthy` readiness, double-entry ledger, and idempotent payments. |
+| **7** | **CI Pipeline (GitHub Actions)** | Restaurant Reservation System | [`restaurant-reservation-ci/`](./restaurant-reservation-ci/README.md), [`.github/workflows/restaurant-reservation-ci.yml`](./.github/workflows/restaurant-reservation-ci.yml) | Automated `push`/`pull_request` CI across Node 20 & 22 (`npm ci`, static lint, party-size/availability/cancellation tests, and failing-test merge gate). |
+| **8** | **Linux Troubleshooting** | Personal Finance Tracker | [`finance-tracker-linux-ops/`](./finance-tracker-linux-ops/README.md) | 5 Linux inspection commands (processes, disk, ports, permissions, logs), live `EADDRINUSE` port-conflict recovery, and read-only alert log (`EACCES`) edge case. |
+| **9** | **Request Path, DNS/TCP/TLS, HTTP & CORS** | Travel Itinerary Planner | [`travel-itinerary-network/`](./travel-itinerary-network/README.md) | Browser-to-server request path trace, live reproduction & diagnosis of `403 CORS_HEADER_NOT_ALLOWED` preflight failure on `X-Collaborator-Role`, and verified `204`/`201` fix. |
+| **10** | **Testing Strategy (Unit & API Integration)** | IoT Energy Dashboard | [`iot-energy-testing/`](./iot-energy-testing/README.md) | 3 business-rule edge-case unit tests (exact `5000W` boundary & spikes, duplicate/stale telemetry, negative watts + drop outage + cooldown), API integration test, and off-by-one failure demo. |
+| **11** | **Redis Caching & Invalidation** | Digital Wallet Simulator | [`wallet-redis-cache/`](./wallet-redis-cache/README.md) | Cache-aside on `GET /api/wallets/:id/summary` (`wallet:v1:summary:<id>`, `60s` TTL), dual-key `DEL` invalidation, stampede coalescing, graceful fallback, and measured benchmark (`96.5%` fewer DB queries, `27.7x` faster). |
+| **12** | **Security Review & Threat Modeling** | Personal Finance Tracker | [`finance-security-review/`](./finance-security-review/README.md) | Threat model (5 assets, 3 threats & mitigations), BOLA/IDOR Before/After fix, SQL/CSV/CRLF injection & PAN redaction defenses, and env secret hygiene. |
 
-## Component Architecture & Reusable Components
+---
 
-The solution structures the UI into a main parent view and **3 modular, reusable presentation and interactive components**:
+## Quick Verification Commands
 
-| Component | Responsibility | Props Contract | Reusability Scope |
-|---|---|---|---|
-| **`StatusBadge`** | Calculates and displays stock health status indicators (`Critical Low`, `Reorder Needed`, `Healthy`) | `currentStock`, `lowThreshold`, `reorderPoint` | Any warehouse, catalog, or ordering dashboard requiring threshold-based health status |
-| **`ThresholdControl`** | Stepper control with increment/decrement buttons and bound minimums | `label`, `value`, `min`, `onChange`, `disabled` | Quantity counters, safety threshold adjustments, or order batch selectors |
-| **`ReplenishmentOrderModal`** | Supplier PO order dialogue with dynamic cost estimation and supplier lead time display | `item`, `isOpen`, `onClose`, `onConfirm`, `isSubmitting` | Supplier ordering, purchase requisition, or warehouse restocking flows |
+Run `npm install` once at the repository root, then verify any assignment:
 
-## State Ownership & Data Flow
-
-State is intentionally partitioned between **Lifted Business State** in the container and **Local UI State** inside components:
-
-```mermaid
-flowchart TD
-    subgraph InventoryManagerView ["InventoryManagerView (Parent Container)"]
-        itemsState["items: InventoryItem[]"]
-        loadingState["isLoading: boolean"]
-        errorState["errorMessage: string | null"]
-        filterState["filterThresholdOnly: boolean"]
-        selectedModalItem["selectedReplenishItem: Item | null"]
-        submittingState["isSubmittingOrder: boolean"]
-    end
-
-    subgraph StatusBadgeComp ["StatusBadge (Stateless Child)"]
-        statusCalc["Derived status: Critical / Reorder / Healthy"]
-    end
-
-    subgraph ThresholdControlComp ["ThresholdControl (Controlled Child)"]
-        stepper["Stepper Buttons (+ / -)"]
-    end
-
-    subgraph ModalComp ["ReplenishmentOrderModal (Hybrid Child)"]
-        orderQty["Local State: orderQty"]
-        shippingSpeed["Local State: deliverySpeed"]
-    end
-
-    itemsState -->|"stock & threshold props"| StatusBadgeComp
-    itemsState -->|"current value & onChange handlers"| ThresholdControlComp
-    selectedModalItem -->|"item details"| ModalComp
-    stepper -->|"handleUpdateStock / handleUpdateThreshold"| itemsState
-    ModalComp -->|"onConfirm(orderDetails)"| itemsState
-```
-
-### State Distribution Rationale:
-1. **Parent-Owned State (`InventoryManagerView`)**:
-   - `items`: The single source of truth for all catalog items, stock counts, configured low thresholds, and pending supplier orders.
-   - `isLoading` & `errorMessage`: Global view lifecycle indicators governing full-screen loading, retry banners, or data rendering.
-   - `filterThresholdOnly`: Filter toggle determining whether healthy items are hidden to highlight at-risk stock.
-   - `selectedReplenishItem`: Dictates which item is actively being restocked in the modal.
-
-2. **Component-Local State (`ReplenishmentOrderModal`)**:
-   - `orderQty` and `deliverySpeed`: Transient form inputs before confirmation. The parent container does not need to know what the user types while adjusting order quantities until the PO is explicitly submitted.
-
-3. **Stateless Controlled Components (`StatusBadge`, `ThresholdControl`)**:
-   - Pure presentation and controlled input. They hold no internal state and derive output strictly from props.
-
-## UI State Demonstrations: Loading, Empty, and Error States
-
-The container handles four explicit UI states:
-
-1. **Loading State (`isLoading = true`)**:
-   - Renders a clean loading skeleton/banner (`Loading Stock Catalog...`) while synchronizing with the supplier network.
-   - Disables controls and hides stale tables to avoid race conditions.
-
-2. **Error State (`errorMessage != null`)**:
-   - Displays an error container with a descriptive error message (e.g. `Supplier Network Outage (503): Cannot retrieve stock counts`).
-   - Surfaces a direct **"Retry Supplier Sync"** button that invokes `loadInventory()`.
-
-3. **Empty State (`displayedItems.length === 0`)**:
-   - Distinguishes between two conditions:
-     - Truly empty warehouse catalog: Informs the operator that no inventory items exist.
-     - Empty due to active filter: Informs the operator that all items are healthy and offers a **"Clear Threshold Filter"** action button.
-
-4. **Populated Data State**:
-   - Highlights items at risk (colored row backdrop for items below reorder point).
-   - Shows active pending badges (`PO Pending: 36 units`) once a replenishment PO has been confirmed.
-
-## Architectural Trade-offs & Decisions
-
-### 1. In-Memory Component State vs. Global State Management (Zustand/Redux)
-- **Decision**: Used React's built-in `useState` and `useCallback` lifted to `InventoryManagerView`.
-- **Trade-off**: For a single view or small app, keeping state local to the page avoids boilerplate, extra dependencies, and architectural complexity. If this inventory view expands into multi-warehouse navigation or checkout pipelines, migrating `items` into a global store (e.g. Redux Toolkit or TanStack Query) would be necessary for caching and cross-view synchronization.
-
-### 2. Controlled Stepper vs. Free-form Text Inputs
-- **Decision**: Designed `ThresholdControl` with bounded step controls (`+` and `-`) preventing negative inventory or safety thresholds below 0.
-- **Trade-off**: Steppers provide immediate validation and prevent malformed inputs, but are slower for massive batch quantity entries (e.g. changing 5 to 5,000 units), where free-text input fields are faster.
-
-### 3. Server-Side Rendering (SSR) Test Suite vs. JSDOM Browser Testing
-- **Decision**: Built the test suite using `react-dom/server` (`renderToStaticMarkup`) with Node's native `assert` runner.
-- **Trade-off**: Runs instantly in Node without heavy browser mocks or Babel pipelines, validating all state branches, markup contracts, and props logic. However, synthetic DOM click events are tested at the unit handler boundary rather than through simulated browser pointer clicks.
-
-## Automated Test Execution & Output
-
-Run the test suite with:
 ```bash
+# Task 3 & 4 — Library Lending & React Inventory Manager
 npm test
+npm run test:library
+
+# Task 5 — Travel Itinerary Auth & RBAC
+node travel-itinerary-auth/test/auth-itinerary.test.js
+
+# Task 6 — Digital Wallet Docker Compose & Ledger
+node wallet-compose-ledger/test/verify-wallet-compose.test.js
+
+# Task 7 — Restaurant Reservation CI Pipeline
+node restaurant-reservation-ci/scripts/lint.js && node --test restaurant-reservation-ci/test/reservation.test.js
+
+# Task 8 — Personal Finance Tracker Linux Ops
+node --test finance-tracker-linux-ops/test/finance-ops.test.js
+
+# Task 9 — Travel Itinerary Request Path & CORS
+node travel-itinerary-network/scripts/reproduce-cors-failure.js && node --test travel-itinerary-network/test/network-path.test.js
+
+# Task 10 — IoT Energy Dashboard Testing Strategy
+node --test iot-energy-testing/test/unit-edge-cases.test.js iot-energy-testing/test/api-integration.test.js
+
+# Task 11 — Digital Wallet Redis Cache & Benchmark
+node --test wallet-redis-cache/test/wallet-cache.test.js && node wallet-redis-cache/scripts/benchmark-cache.js
+
+# Task 12 — Personal Finance Tracker Security Review
+node finance-security-review/scripts/security-audit-demo.js && node --test finance-security-review/test/security-review.test.js
 ```
-
-### Verified Test Output
-```text
-> assignment-app@1.0.0 test
-> node test/react-inventory.test.js
-
---- React Component & State Design Test Suite: Inventory Manager ---
-
-✔ Passed: StatusBadge renders Critical Low, Reorder Needed, and Healthy based on thresholds
-✔ Passed: ThresholdControl renders label, min threshold check, and decrement/increment buttons
-✔ Passed: ReplenishmentOrderModal renders null when closed and renders details when open
-✔ Passed: InventoryManagerView renders designated Loading State
-✔ Passed: InventoryManagerView renders designated Error State with message and retry trigger
-✔ Passed: InventoryManagerView renders designated Empty State when items array is empty
-✔ Passed: InventoryManagerView renders populated inventory items with supplier details
-
-Results: 7 test scenarios executed and passed successfully!
-```
-
----
-
-# Part 2: Library Lending System: Express Middleware, Validation & Error Handling
-
-An Express API built specifically for a library lending system supporting **book availability checks**, **placing holds**, and **overdue reminder dispatches**.
-
-- **Endpoints**:
-  - `GET /books/:bookId/availability`
-  - `POST /holds`
-  - `POST /reminders/overdue`
-  - `GET /health`
-- **Tests & Demo**:
-  - `npm run test:library`
-  - `npm run demo:library`
