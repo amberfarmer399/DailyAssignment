@@ -1,0 +1,18 @@
+{
+  "name": "travel-itinerary-realtime",
+  "version": "1.0.0",
+  "description": "WebSockets & realtime collaborative itinerary editing (authorization, reconnect delta catch-up, duplicate & stale event handling) for a Travel Itinerary Planner",
+  "main": "src/wsServer.js",
+  "scripts": {
+    "start": "node src/wsServer.js",
+    "test": "node --test test/realtime-itinerary.test.js"
+  },
+  "keywords": [
+    "websockets",
+    "realtime-events",
+    "travel-itinerary-planner",
+    "collaboration",
+    "reconnect",
+    "idempotency"
+  ]
+}
