@@ -1,0 +1,19 @@
+{
+  "name": "iot-energy-file-upload",
+  "version": "1.0.0",
+  "description": "Safe file upload and storage separation (type/size/magic-byte validation, non-user-controlled UUID names, quarantine-to-private promotion, and site access checks) for an IoT Energy Dashboard",
+  "main": "src/app.js",
+  "scripts": {
+    "test": "node --test test/file-upload.test.js"
+  },
+  "keywords": [
+    "file-upload",
+    "storage-separation",
+    "magic-bytes",
+    "iot-energy-dashboard",
+    "security"
+  ],
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
