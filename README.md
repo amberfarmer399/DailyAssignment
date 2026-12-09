@@ -21,6 +21,7 @@ A structured collection of backend, frontend, DevOps, networking, testing, cachi
 | **11** | **Redis Caching & Invalidation** | Digital Wallet Simulator | [`wallet-redis-cache/`](./wallet-redis-cache/README.md) | Cache-aside on `GET /api/wallets/:id/summary` (`wallet:v1:summary:<id>`, `60s` TTL), dual-key `DEL` invalidation, stampede coalescing, graceful fallback, and measured benchmark (`96.5%` fewer DB queries, `27.7x` faster). |
 | **12** | **Security Review & Threat Modeling** | Personal Finance Tracker | [`finance-security-review/`](./finance-security-review/README.md) | Threat model (5 assets, 3 threats & mitigations), BOLA/IDOR Before/After fix, SQL/CSV/CRLF injection & PAN redaction defenses, and env secret hygiene. |
 | **13** | **WebSockets & Realtime Events** | Travel Itinerary Planner | [`travel-itinerary-realtime/`](./travel-itinerary-realtime/README.md) | RFC 6455 WebSocket collaboration hub with live stop broadcasts, token/role auth, exponential-backoff reconnect (`DELTA_REPLAY` / `FULL_SNAPSHOT`), and `eventId`/`baseVersion` deduplication & stale guards. |
+| **14** | **File Upload & Storage** | IoT Energy Dashboard | [`iot-energy-file-upload/`](./iot-energy-file-upload/README.md) | Safe upload pipeline with MIME/size/magic-byte & CSV validation, UUID object keys, quarantine-to-private storage separation, site/role access checks, and guaranteed rollback cleanup. |
 
 ---
 
@@ -59,4 +60,7 @@ node finance-security-review/scripts/security-audit-demo.js && node --test finan
 
 # Task 13 — Travel Itinerary Planner Realtime WebSockets
 node --test travel-itinerary-realtime/test/realtime-itinerary.test.js
+
+# Task 14 — IoT Energy Dashboard Safe File Upload & Storage
+node --test iot-energy-file-upload/test/file-upload.test.js
 ```
