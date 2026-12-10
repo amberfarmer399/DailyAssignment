@@ -1,0 +1,17 @@
+{
+  "name": "wallet-system-design",
+  "version": "1.0.0",
+  "description": "Component-level system design, failure boundaries, bottleneck analysis, and sharded-bucket scaling simulator for a Digital Wallet Simulator (transaction ledger & idempotent payments)",
+  "main": "src/architectureSimulator.js",
+  "scripts": {
+    "test": "node --test test/system-design.test.js"
+  },
+  "keywords": [
+    "system-design",
+    "digital-wallet",
+    "transactional-outbox",
+    "failure-boundaries",
+    "sharding",
+    "idempotent-payments"
+  ]
+}
