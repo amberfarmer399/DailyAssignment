@@ -22,6 +22,7 @@ A structured collection of backend, frontend, DevOps, networking, testing, cachi
 | **12** | **Security Review & Threat Modeling** | Personal Finance Tracker | [`finance-security-review/`](./finance-security-review/README.md) | Threat model (5 assets, 3 threats & mitigations), BOLA/IDOR Before/After fix, SQL/CSV/CRLF injection & PAN redaction defenses, and env secret hygiene. |
 | **13** | **WebSockets & Realtime Events** | Travel Itinerary Planner | [`travel-itinerary-realtime/`](./travel-itinerary-realtime/README.md) | RFC 6455 WebSocket collaboration hub with live stop broadcasts, token/role auth, exponential-backoff reconnect (`DELTA_REPLAY` / `FULL_SNAPSHOT`), and `eventId`/`baseVersion` deduplication & stale guards. |
 | **14** | **File Upload & Storage** | IoT Energy Dashboard | [`iot-energy-file-upload/`](./iot-energy-file-upload/README.md) | Safe upload pipeline with MIME/size/magic-byte & CSV validation, UUID object keys, quarantine-to-private storage separation, site/role access checks, and guaranteed rollback cleanup. |
+| **15** | **System Design Fundamentals** | Digital Wallet Simulator | [`wallet-system-design/`](./wallet-system-design/README.md) | Component architecture (API, ACID Primary DB + Read Replicas, Redis cache, Transactional Outbox queue/DLQ), failure boundaries, and hot-merchant sharded settlement scaling simulator. |
 
 ---
 
@@ -63,4 +64,7 @@ node --test travel-itinerary-realtime/test/realtime-itinerary.test.js
 
 # Task 14 — IoT Energy Dashboard Safe File Upload & Storage
 node --test iot-energy-file-upload/test/file-upload.test.js
+
+# Task 15 — Digital Wallet Simulator System Design
+node --test wallet-system-design/test/system-design.test.js
 ```
