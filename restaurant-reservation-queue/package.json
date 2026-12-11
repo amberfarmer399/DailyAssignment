@@ -1,0 +1,21 @@
+{
+  "name": "restaurant-reservation-queue",
+  "version": "1.0.0",
+  "description": "Asynchronous job queue, exponential backoff retries, Dead-Letter Queue (DLQ), and step-level idempotency for a Restaurant Reservation System (cancellation billing & waitlist promotion)",
+  "main": "src/app.js",
+  "scripts": {
+    "test": "node --test test/reservation-queue.test.js"
+  },
+  "keywords": [
+    "queue",
+    "background-jobs",
+    "retries",
+    "exponential-backoff",
+    "dead-letter-queue",
+    "idempotency",
+    "restaurant-reservation"
+  ],
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

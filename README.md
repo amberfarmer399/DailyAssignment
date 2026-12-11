@@ -23,6 +23,7 @@ A structured collection of backend, frontend, DevOps, networking, testing, cachi
 | **13** | **WebSockets & Realtime Events** | Travel Itinerary Planner | [`travel-itinerary-realtime/`](./travel-itinerary-realtime/README.md) | RFC 6455 WebSocket collaboration hub with live stop broadcasts, token/role auth, exponential-backoff reconnect (`DELTA_REPLAY` / `FULL_SNAPSHOT`), and `eventId`/`baseVersion` deduplication & stale guards. |
 | **14** | **File Upload & Storage** | IoT Energy Dashboard | [`iot-energy-file-upload/`](./iot-energy-file-upload/README.md) | Safe upload pipeline with MIME/size/magic-byte & CSV validation, UUID object keys, quarantine-to-private storage separation, site/role access checks, and guaranteed rollback cleanup. |
 | **15** | **System Design Fundamentals** | Digital Wallet Simulator | [`wallet-system-design/`](./wallet-system-design/README.md) | Component architecture (API, ACID Primary DB + Read Replicas, Redis cache, Transactional Outbox queue/DLQ), failure boundaries, and hot-merchant sharded settlement scaling simulator. |
+| **16** | **Queue & Background Jobs** | Restaurant Reservation System | [`restaurant-reservation-queue/`](./restaurant-reservation-queue/README.md) | Async cancellation billing & waitlist promotion queue (`202 Accepted`), exponential backoff retries, Dead-Letter Queue + operator replay, step-level idempotency, and user-facing polling status. |
 
 ---
 
@@ -67,4 +68,7 @@ node --test iot-energy-file-upload/test/file-upload.test.js
 
 # Task 15 — Digital Wallet Simulator System Design
 node --test wallet-system-design/test/system-design.test.js
+
+# Task 16 — Restaurant Reservation Queue & Background Jobs
+node --test restaurant-reservation-queue/test/reservation-queue.test.js
 ```
