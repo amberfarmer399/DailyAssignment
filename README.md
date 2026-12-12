@@ -23,6 +23,7 @@ A structured collection of backend, frontend, DevOps, networking, testing, cachi
 | **13** | **WebSockets & Realtime Events** | Travel Itinerary Planner | [`travel-itinerary-realtime/`](./travel-itinerary-realtime/README.md) | RFC 6455 WebSocket collaboration hub with live stop broadcasts, token/role auth, exponential-backoff reconnect (`DELTA_REPLAY` / `FULL_SNAPSHOT`), and `eventId`/`baseVersion` deduplication & stale guards. |
 | **14** | **File Upload & Storage** | IoT Energy Dashboard | [`iot-energy-file-upload/`](./iot-energy-file-upload/README.md) | Safe upload pipeline with MIME/size/magic-byte & CSV validation, UUID object keys, quarantine-to-private storage separation, site/role access checks, and guaranteed rollback cleanup. |
 | **15** | **System Design Fundamentals** | Digital Wallet Simulator | [`wallet-system-design/`](./wallet-system-design/README.md) | Component architecture (API, ACID Primary DB + Read Replicas, Redis cache, Transactional Outbox queue/DLQ), failure boundaries, and hot-merchant sharded settlement scaling simulator. |
+| **17** | **GenAI Prompt Engineering** | Personal Finance Tracker | [`finance-genai-prompts/`](./finance-genai-prompts/README.md) | Structured JSON prompt workflow with enum constraints, 3 few-shot examples, refusal/uncertainty rules, 3-prompt comparison (`V1 0% -> V2 40% -> V3 100%`), and memo prompt-injection edge case. |
 
 ---
 
@@ -67,4 +68,7 @@ node --test iot-energy-file-upload/test/file-upload.test.js
 
 # Task 15 — Digital Wallet Simulator System Design
 node --test wallet-system-design/test/system-design.test.js
+
+# Task 17 — Personal Finance Tracker GenAI Prompt Engineering
+node finance-genai-prompts/scripts/compare-prompts.js && node --test finance-genai-prompts/test/prompt-workflow.test.js
 ```
